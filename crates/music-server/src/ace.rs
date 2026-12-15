@@ -19,7 +19,7 @@ use crate::multipart;
 /// Every field `AceRequest` reads. Anything else a page sends is refused, so a
 /// misspelt control fails loudly instead of being ignored by the engine.
 pub const REQUEST_FIELDS: &[&str] = &[
-    "caption", "lyrics", "bpm", "duration", "keyscale", "timesignature", "vocal_language",
+    "caption", "lyrics", "producer_instructions", "bpm", "duration", "keyscale", "timesignature", "vocal_language",
     "lm_batch_size", "synth_batch_size", "seed", "lm_seed",
     "lm_temperature", "lm_cfg_scale", "lm_top_p", "lm_top_k", "lm_negative_prompt", "use_cot_caption",
     "lm_rep_penalty", "lm_rep_window", "lm_rep_mode", "lm_dry_base", "lm_dry_min_len",

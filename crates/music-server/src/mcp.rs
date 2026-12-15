@@ -1423,6 +1423,7 @@ fn tools() -> &'static [Tool] {
                 schema: || object(json!({
                     "caption": { "type": "string" },
                     "lyrics": { "type": "string" },
+                    "producer_instructions": { "type": "string", "description": "Instrucciones del productor para Cover y Repaint." },
                     "title": { "type": "string" },
                     "playlist_id": { "type": "string", "description": "a playlist (see playlist_list) the made songs are added to" },
                     "vocal_language": { "type": "string", "description": "en, ru, zh, ja, ko, es, fr, de, it, pt ... or unknown" },
