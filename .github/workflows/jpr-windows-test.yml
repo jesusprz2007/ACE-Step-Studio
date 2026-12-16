@@ -48,6 +48,12 @@ jobs:
           "GIT_CONFIG_COUNT=1" | Add-Content $env:GITHUB_ENV
           "GIT_CONFIG_KEY_0=http.https://github.com/.extraheader" | Add-Content $env:GITHUB_ENV
           "GIT_CONFIG_VALUE_0=$header" | Add-Content $env:GITHUB_ENV
+      - name: Install MinGW runtime libraries
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: mingw-w64-x86_64-gcc-libs mingw-w64-x86_64-gcc-libgomp
       - name: Build ACE-Step engine 810a0ef
         shell: pwsh
         run: |
@@ -57,6 +63,23 @@ jobs:
             throw "No se ha generado ace-server.exe"
           }
 
+      - name: Bundle MinGW runtime libraries
+        shell: pwsh
+        run: |
+          $source = "C:\msys64\mingw64\bin"
+          $output = Join-Path $env:GITHUB_WORKSPACE "desktop\src-tauri\resources\engine"
+          $names = @(
+            "libgcc_s_seh-1.dll",
+            "libgomp-1.dll",
+            "libstdc++-6.dll",
+            "libwinpthread-1.dll"
+          )
+          foreach ($name in $names) {
+            $dll = Join-Path $source $name
+            if (!(Test-Path $dll)) { throw "Falta la dependencia: $dll" }
+            Copy-Item $dll $output -Force
+            Write-Host "Incluida: $name"
+          }
       - name: Install app dependencies
         working-directory: app
         run: npm install
