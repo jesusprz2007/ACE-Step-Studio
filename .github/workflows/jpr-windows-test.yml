@@ -1,4 +1,4 @@
-﻿name: JPR Windows Complete Test Build
+name: JPR Windows Complete Test Build
 
 on:
   workflow_dispatch:
@@ -53,7 +53,7 @@ jobs:
         with:
           msystem: UCRT64
           update: true
-          install: mingw-w64-ucrt-x86_64-gcc-libs mingw-w64-ucrt-x86_64-libgomp
+          install: mingw-w64-ucrt-x86_64-libgcc mingw-w64-ucrt-x86_64-libstdc++ mingw-w64-ucrt-x86_64-libwinpthread mingw-w64-ucrt-x86_64-libgomp
       - name: Build ACE-Step engine 810a0ef
         shell: pwsh
         run: |
