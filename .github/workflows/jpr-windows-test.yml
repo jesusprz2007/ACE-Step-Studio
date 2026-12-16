@@ -1,4 +1,4 @@
-﻿name: JPR Windows Complete Test Build
+name: JPR Windows Complete Test Build
 
 on:
   workflow_dispatch:
@@ -36,6 +36,16 @@ jobs:
           "VULKAN_SDK=$sdk" | Out-File $env:GITHUB_ENV -Append
           "$sdk\Bin" | Out-File $env:GITHUB_PATH -Append
 
+      - name: Authenticate private ACE-Step.cpp checkout
+        shell: pwsh
+        env:
+          ACE_STEP_REPO_TOKEN: ${{ secrets.ACE_STEP_REPO_TOKEN }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:ACE_STEP_REPO_TOKEN)) { throw "Falta ACE_STEP_REPO_TOKEN." }
+          $url = "https://x-access-token:$($env:ACE_STEP_REPO_TOKEN)@github.com/jesusprz2007/ACE-Step.cpp.git"
+          $key = 'url."' + $url + '".insteadOf'
+          git config --global $key "https://github.com/jesusprz2007/ACE-Step.cpp.git"
+          if ($LASTEXITCODE -ne 0) { throw "No se pudo configurar la autenticación." }
       - name: Build ACE-Step engine 810a0ef
         shell: pwsh
         run: |
