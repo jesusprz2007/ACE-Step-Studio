@@ -12,17 +12,20 @@ jobs:
     env:
       CARGO_TARGET_DIR: ${{ github.workspace }}\target
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - uses: dtolnay/rust-toolchain@stable
       - name: Install app dependencies
-        run: npm.cmd install --prefix app
+        working-directory: app
+        run: npm install
       - name: Install desktop dependencies
-        run: npm.cmd install --prefix desktop
+        working-directory: desktop
+        run: npm install
       - name: Build Windows application
-        run: npm.cmd run build --prefix desktop
+        working-directory: desktop
+        run: npm run build
       - name: Verify executable
         shell: pwsh
         run: |
