@@ -66,19 +66,14 @@ jobs:
       - name: Bundle MinGW runtime libraries
         shell: pwsh
         run: |
-          $source = "C:\msys64\ucrt64\bin"
+          $search = "C:\msys64"
           $output = Join-Path $env:GITHUB_WORKSPACE "desktop\src-tauri\resources\engine"
-          $names = @(
-            "libgcc_s_seh-1.dll",
-            "libgomp-1.dll",
-            "libstdc++-6.dll",
-            "libwinpthread-1.dll"
-          )
+          $names = @("libgcc_s_seh-1.dll", "libgomp-1.dll", "libstdc++-6.dll", "libwinpthread-1.dll")
           foreach ($name in $names) {
-            $dll = Join-Path $source $name
-            if (!(Test-Path $dll)) { throw "Falta la dependencia: $dll" }
-            Copy-Item $dll $output -Force
-            Write-Host "Incluida: $name"
+            $dll = Get-ChildItem $search -Filter $name -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (!$dll) { throw "No se encuentra $name en $search" }
+            Copy-Item $dll.FullName $output -Force
+            Write-Host "Incluida: $($dll.FullName)"
           }
       - name: Install app dependencies
         working-directory: app
@@ -118,4 +113,5 @@ jobs:
           name: JPR-ACE-Step-Studio-Windows-Complete
           path: target/release/bundle/nsis/*.exe
           if-no-files-found: error
+
 
