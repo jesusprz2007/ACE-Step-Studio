@@ -1,4 +1,4 @@
-name: JPR Windows Complete Test Build
+﻿name: JPR Windows Complete Test Build
 
 on:
   workflow_dispatch:
@@ -32,7 +32,7 @@ jobs:
           $sdk = "C:\VulkanSDK\$version"
           Invoke-WebRequest "https://sdk.lunarg.com/sdk/download/$version/windows/vulkan_sdk.exe" -OutFile $installer
           $process = Start-Process $installer -ArgumentList @("--root", $sdk, "--accept-licenses", "--default-answer", "--confirm-command", "install") -Wait -PassThru
-          if ($process.ExitCode -ne 0) { throw "Falló Vulkan SDK: $($process.ExitCode)" }
+          if ($process.ExitCode -ne 0) { throw "FallÃ³ Vulkan SDK: $($process.ExitCode)" }
           "VULKAN_SDK=$sdk" | Out-File $env:GITHUB_ENV -Append
           "$sdk\Bin" | Out-File $env:GITHUB_PATH -Append
 
@@ -51,9 +51,9 @@ jobs:
       - name: Install MinGW runtime libraries
         uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           update: true
-          install: mingw-w64-x86_64-gcc-libs mingw-w64-x86_64-gcc-libgomp
+          install: mingw-w64-ucrt-x86_64-gcc-libs mingw-w64-ucrt-x86_64-libgomp
       - name: Build ACE-Step engine 810a0ef
         shell: pwsh
         run: |
@@ -66,7 +66,7 @@ jobs:
       - name: Bundle MinGW runtime libraries
         shell: pwsh
         run: |
-          $source = "C:\msys64\mingw64\bin"
+          $source = "C:\msys64\ucrt64\bin"
           $output = Join-Path $env:GITHUB_WORKSPACE "desktop\src-tauri\resources\engine"
           $names = @(
             "libgcc_s_seh-1.dll",
@@ -118,3 +118,4 @@ jobs:
           name: JPR-ACE-Step-Studio-Windows-Complete
           path: target/release/bundle/nsis/*.exe
           if-no-files-found: error
+
