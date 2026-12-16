@@ -1,0 +1,35 @@
+﻿name: JPR Windows Test Build
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - jpr-producer-instructions
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}\target
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install app dependencies
+        run: npm.cmd install --prefix app
+      - name: Install desktop dependencies
+        run: npm.cmd install --prefix desktop
+      - name: Build Windows application
+        run: npm.cmd run build --prefix desktop
+      - name: Verify executable
+        shell: pwsh
+        run: |
+          if (!(Test-Path "$env:CARGO_TARGET_DIR\release\ACE-Step-Studio.exe")) {
+            throw "No se ha generado ACE-Step-Studio.exe"
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JPR-ACE-Step-Studio-Windows-Test
+          path: target/release/ACE-Step-Studio.exe
