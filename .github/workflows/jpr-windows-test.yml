@@ -42,11 +42,12 @@ jobs:
           ACE_STEP_REPO_TOKEN: ${{ secrets.ACE_STEP_REPO_TOKEN }}
         run: |
           if ([string]::IsNullOrWhiteSpace($env:ACE_STEP_REPO_TOKEN)) { throw "Falta ACE_STEP_REPO_TOKEN." }
-          $url = "https://x-access-token:$($env:ACE_STEP_REPO_TOKEN)@github.com/jesusprz2007/ACE-Step.cpp.git"
-          $key = 'url."' + $url + '".insteadOf'
-          git config --global $key "https://github.com/jesusprz2007/ACE-Step.cpp.git"
-          if ($LASTEXITCODE -ne 0) { throw "No se pudo configurar la autenticación." }
-      - name: Build ACE-Step engine 810a0ef
+          $pair = "x-access-token:$($env:ACE_STEP_REPO_TOKEN)"
+          $bytes = [Text.Encoding]::ASCII.GetBytes($pair)
+          $header = "AUTHORIZATION: basic " + [Convert]::ToBase64String($bytes)
+          "GIT_CONFIG_COUNT=1" | Add-Content $env:GITHUB_ENV
+          "GIT_CONFIG_KEY_0=http.https://github.com/.extraheader" | Add-Content $env:GITHUB_ENV
+          "GIT_CONFIG_VALUE_0=$header" | Add-Content $env:GITHUB_ENV      - name: Build ACE-Step engine 810a0ef
         shell: pwsh
         run: |
           $output = Join-Path $env:GITHUB_WORKSPACE "desktop\src-tauri\resources\engine"
