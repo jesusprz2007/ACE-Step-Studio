@@ -47,7 +47,8 @@ jobs:
           $header = "AUTHORIZATION: basic " + [Convert]::ToBase64String($bytes)
           "GIT_CONFIG_COUNT=1" | Add-Content $env:GITHUB_ENV
           "GIT_CONFIG_KEY_0=http.https://github.com/.extraheader" | Add-Content $env:GITHUB_ENV
-          "GIT_CONFIG_VALUE_0=$header" | Add-Content $env:GITHUB_ENV      - name: Build ACE-Step engine 810a0ef
+          "GIT_CONFIG_VALUE_0=$header" | Add-Content $env:GITHUB_ENV
+      - name: Build ACE-Step engine 810a0ef
         shell: pwsh
         run: |
           $output = Join-Path $env:GITHUB_WORKSPACE "desktop\src-tauri\resources\engine"
