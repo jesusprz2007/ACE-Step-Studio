@@ -1,9 +1,9 @@
 {
   "id": "acestep-cpp",
-  "repository": "https://github.com/timoncool/acestep.cpp.git",
-  "branch": "studio",
+  "repository": "https://github.com/jesusprz2007/ACE-Step.cpp.git",
+  "branch": "jpr-producer-instructions-build",
   "upstream": "https://github.com/ServeurpersoCom/acestep.cpp.git",
-  "commit": "9eb75e8f8aac121d913f843b192cbd0bc9935e72",
+  "commit": "810a0ef8a81e69c2bc93919a043a29c76c3d01af",
   "license": "MIT",
   "server": "ace-server",
   "port": 8089,
