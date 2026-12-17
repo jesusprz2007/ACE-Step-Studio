@@ -1,4 +1,4 @@
-﻿name: JPR Windows Complete Test Build
+name: JPR Windows Complete Test Build
 
 on:
   workflow_dispatch:
@@ -119,8 +119,8 @@ jobs:
           }
 
           Write-Host "ACE-Step arranca correctamente y muestra su ayuda." -ForegroundColor Green
+          $global:LASTEXITCODE = 0
 
-$global:LASTEXITCODE = 0
       - name: Install app dependencies
         working-directory: app
         run: npm install
