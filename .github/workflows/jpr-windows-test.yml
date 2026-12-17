@@ -1,4 +1,4 @@
-name: JPR Windows Complete Test Build
+﻿name: JPR Windows Complete Test Build
 
 on:
   workflow_dispatch:
@@ -32,7 +32,7 @@ jobs:
           $sdk = "C:\VulkanSDK\$version"
           Invoke-WebRequest "https://sdk.lunarg.com/sdk/download/$version/windows/vulkan_sdk.exe" -OutFile $installer
           $process = Start-Process $installer -ArgumentList @("--root", $sdk, "--accept-licenses", "--default-answer", "--confirm-command", "install") -Wait -PassThru
-          if ($process.ExitCode -ne 0) { throw "FallÃ³ Vulkan SDK: $($process.ExitCode)" }
+          if ($process.ExitCode -ne 0) { throw "FallÃƒÂ³ Vulkan SDK: $($process.ExitCode)" }
           "VULKAN_SDK=$sdk" | Out-File $env:GITHUB_ENV -Append
           "$sdk\Bin" | Out-File $env:GITHUB_PATH -Append
 
@@ -59,7 +59,7 @@ jobs:
           $cache = Join-Path $env:TEMP "ace-engine\build\CMakeCache.txt"
 
           if (!(Test-Path $cache)) {
-            throw "No se encuentra la caché de CMake: $cache"
+            throw "No se encuentra la cachÃ© de CMake: $cache"
           }
 
           $compilerLine = Get-Content $cache |
@@ -111,14 +111,16 @@ jobs:
           Write-Host $helpOutput
 
           if ($helpExitCode -notin @(0, 1)) {
-            throw "ACE-Step no arranca. Código: $helpExitCode"
+            throw "ACE-Step no arranca. CÃ³digo: $helpExitCode"
           }
 
           if ($helpOutput -notmatch "Usage:" -or $helpOutput -notmatch "--models") {
-            throw "ACE-Step arranca, pero la salida de ayuda no es válida."
+            throw "ACE-Step arranca, pero la salida de ayuda no es vÃ¡lida."
           }
 
           Write-Host "ACE-Step arranca correctamente y muestra su ayuda." -ForegroundColor Green
+
+$global:LASTEXITCODE = 0
       - name: Install app dependencies
         working-directory: app
         run: npm install
@@ -157,5 +159,6 @@ jobs:
           name: JPR-ACE-Step-Studio-Windows-Complete
           path: target/release/bundle/nsis/*.exe
           if-no-files-found: error
+
 
 
