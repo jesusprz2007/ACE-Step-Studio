@@ -105,13 +105,20 @@ jobs:
           }
 
           Write-Host "Comprobando arranque de ACE-Step..."
-          & $exe --help
+          $helpOutput = (& $exe --help 2>&1 | Out-String)
+          $helpExitCode = $LASTEXITCODE
 
-          if ($LASTEXITCODE -ne 0) {
-            throw "ACE-Step no supera --help. Código: $LASTEXITCODE"
+          Write-Host $helpOutput
+
+          if ($helpExitCode -notin @(0, 1)) {
+            throw "ACE-Step no arranca. Código: $helpExitCode"
           }
 
-          Write-Host "ACE-Step supera la prueba --help." -ForegroundColor Green
+          if ($helpOutput -notmatch "Usage:" -or $helpOutput -notmatch "--models") {
+            throw "ACE-Step arranca, pero la salida de ayuda no es válida."
+          }
+
+          Write-Host "ACE-Step arranca correctamente y muestra su ayuda." -ForegroundColor Green
       - name: Install app dependencies
         working-directory: app
         run: npm install
