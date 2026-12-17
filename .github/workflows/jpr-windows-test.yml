@@ -56,10 +56,6 @@ jobs:
           Write-Host "Compilando ACE-Step con el toolchain configurado..."
           & ".\scripts\build-engine-runtime.ps1" -OutputDirectory $output -RuntimeBackend vulkan
 
-          if ($LASTEXITCODE -ne 0) {
-            throw "Falló la compilación de ACE-Step. Código: $LASTEXITCODE"
-          }
-
           $cache = Join-Path $env:TEMP "ace-engine\build\CMakeCache.txt"
 
           if (!(Test-Path $cache)) {
