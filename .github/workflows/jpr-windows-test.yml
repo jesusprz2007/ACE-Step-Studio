@@ -48,37 +48,74 @@ jobs:
           "GIT_CONFIG_COUNT=1" | Add-Content $env:GITHUB_ENV
           "GIT_CONFIG_KEY_0=http.https://github.com/.extraheader" | Add-Content $env:GITHUB_ENV
           "GIT_CONFIG_VALUE_0=$header" | Add-Content $env:GITHUB_ENV
-      - name: Install MinGW runtime libraries
-        uses: msys2/setup-msys2@v2
-        with:
-          msystem: UCRT64
-          update: true
-          install: mingw-w64-ucrt-x86_64-libgcc mingw-w64-ucrt-x86_64-libstdc++ mingw-w64-ucrt-x86_64-libwinpthread mingw-w64-ucrt-x86_64-libgomp
-      - name: Build ACE-Step engine 810a0ef
+      - name: Build ACE-Step engine and validate runtime
         shell: pwsh
         run: |
           $output = Join-Path $env:GITHUB_WORKSPACE "desktop\src-tauri\resources\engine"
+
+          Write-Host "Compilando ACE-Step con el toolchain configurado..."
           & ".\scripts\build-engine-runtime.ps1" -OutputDirectory $output -RuntimeBackend vulkan
-          if (!(Test-Path (Join-Path $output "ace-server.exe"))) {
-            throw "No se ha generado ace-server.exe"
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Falló la compilación de ACE-Step. Código: $LASTEXITCODE"
           }
 
-      - name: Bundle MinGW runtime libraries
-        shell: msys2 {0}
-        run: |
-          set -e
-          output="$(cygpath -u "$GITHUB_WORKSPACE")/desktop/src-tauri/resources/engine"
-          mkdir -p "$output"
-          for name in libgcc_s_seh-1.dll libgomp-1.dll libstdc++-6.dll libwinpthread-1.dll; do
-            source="/ucrt64/bin/$name"
-            if [ ! -f "$source" ]; then
-              echo "No se encuentra $source"
-              find /ucrt64 -name "$name" -print
-              exit 1
-            fi
-            cp -f "$source" "$output/"
-            echo "Incluida: $name"
-          done
+          $cache = Join-Path $env:TEMP "ace-engine\build\CMakeCache.txt"
+
+          if (!(Test-Path $cache)) {
+            throw "No se encuentra la caché de CMake: $cache"
+          }
+
+          $compilerLine = Get-Content $cache |
+            Where-Object { $_ -match '^CMAKE_CXX_COMPILER(:[^=]+)?=' } |
+            Select-Object -First 1
+
+          if (!$compilerLine) {
+            throw "No se pudo identificar el compilador C++."
+          }
+
+          $compiler = ($compilerLine -split '=', 2)[1].Trim()
+          $runtimeDirectory = Split-Path $compiler -Parent
+
+          if (!(Test-Path $compiler)) {
+            throw "No existe el compilador registrado: $compiler"
+          }
+
+          Write-Host "Compilador: $compiler"
+          Write-Host "DLL compatibles: $runtimeDirectory"
+
+          $dlls = @(
+            "libgcc_s_seh-1.dll",
+            "libgomp-1.dll",
+            "libstdc++-6.dll",
+            "libwinpthread-1.dll"
+          )
+
+          foreach ($dll in $dlls) {
+            $source = Join-Path $runtimeDirectory $dll
+
+            if (!(Test-Path $source)) {
+              throw "No se encuentra la DLL del mismo toolchain: $source"
+            }
+
+            Copy-Item $source $output -Force
+            Write-Host "DLL incorporada: $dll"
+          }
+
+          $exe = Join-Path $output "ace-server.exe"
+
+          if (!(Test-Path $exe)) {
+            throw "No se ha generado ace-server.exe."
+          }
+
+          Write-Host "Comprobando arranque de ACE-Step..."
+          & $exe --help
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "ACE-Step no supera --help. Código: $LASTEXITCODE"
+          }
+
+          Write-Host "ACE-Step supera la prueba --help." -ForegroundColor Green
       - name: Install app dependencies
         working-directory: app
         run: npm install
