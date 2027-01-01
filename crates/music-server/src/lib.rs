@@ -8062,7 +8062,7 @@ async fn assistant_ask(
                     ),
                     target,
                 ))
-                .timeout(std::time::Duration::from_secs(180))
+                .timeout(std::time::Duration::from_secs(600))
                 .send()
                 .await
                 .map_err(|error| {
@@ -8074,7 +8074,7 @@ async fn assistant_ask(
                     if error.is_timeout() {
                         return api_error(
                             StatusCode::GATEWAY_TIMEOUT,
-                            format!("the local assistant did not finish within 3 minutes: the model writes too slowly on this computer; choose a smaller model or one that fits the graphics card{detail}"),
+                            format!("the local assistant did not finish within 10 minutes: the model writes too slowly on this computer; choose a smaller model or one that fits the graphics card{detail}"),
                         );
                     }
                     api_error(StatusCode::BAD_GATEWAY, format!("the local assistant is unreachable: {error}{detail}"))
